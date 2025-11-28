@@ -268,6 +268,7 @@
     let flames = [];
     let clouds = [];
     let lightningStrikes = [];
+    let stars = []; // Pre-generated star positions for efficient rendering
     let gameLoop;
     let isGameOver = false;
     let isGameRunning = false;
@@ -586,12 +587,27 @@
         }
     }
 
+    /**
+     * Pre-generates star positions for efficient background rendering.
+     * Called once on load and when canvas is resized.
+     */
+    function generateStars() {
+        stars = [];
+        for (let i = 0; i < 50; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                opacity: Math.random()
+            });
+        }
+    }
+
     function drawBackground() {
         ctx.fillStyle = '#0f0f1a';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        for (let i = 0; i < 50; i++) {
-            ctx.fillStyle = `rgba(255, 255, 255, ${Math.random()})`;
-            ctx.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, 1, 1);
+        for (let i = 0; i < stars.length; i++) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${stars[i].opacity})`;
+            ctx.fillRect(stars[i].x, stars[i].y, 1, 1);
         }
     }
 
@@ -809,6 +825,9 @@
     function resizeCanvas() {
         canvas.width = window.innerWidth > 700 ? 700 : window.innerWidth * 0.9;
         canvas.height = canvas.width * 0.6;
+        
+        // Regenerate stars for new canvas dimensions
+        generateStars();
         
         if (!isGameRunning && !isGameEnding) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
